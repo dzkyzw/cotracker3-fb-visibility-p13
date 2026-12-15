@@ -1,6 +1,6 @@
-# Paket P13 — CoTracker3: Perbaikan Status Keterlihatan dengan Uji Balik
+# P13 — CoTracker3: Perbaikan Status Keterlihatan dengan Uji Balik
 
-Repositori kode proyek akhir Mata Kuliah **Deep Learning S1 — Kelas A (CIF61346)**, Universitas Brawijaya.
+Repositori proyek akhir Mata Kuliah **Deep Learning**, Universitas Brawijaya.
 
 ## Tim Penulis
 - Muhammad Dzaky Dzulfahmy Waluyo (`245150207111015`)
