@@ -1,0 +1,12 @@
+# Lingkungan virtual & cache Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Repositori eksternal & dataset yang diunduh ulang saat reproduksi
+co-tracker/
+data/
+
+# Berkas sistem
+.DS_Store
+Thumbs.db
