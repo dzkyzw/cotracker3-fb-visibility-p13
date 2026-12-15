@@ -1,6 +1,8 @@
 # P13: Perbaikan Prediksi Status Keterlihatan pada CoTracker3 Menggunakan Uji Balik Dua Bingkai Berturut-turut
 
-Proyek Akhir Deep Learning S1 — Kelas A (`CIF61346`), Fakultas Ilmu Komputer Universitas Brawijaya, Semester Ganjil 2026/2027, **Kelompok 11**:
+Proyek Akhir Deep Learning, Fakultas Ilmu Komputer Universitas Brawijaya,
+
+**Kelompok 11**:
 - **Muhammad Dzaky Dzulfahmy Waluyo** (`245150207111015`)
 - **Bastian Nevan Baruch** (`245150207111011`)
 - **Ben Jason Maruli Ritonga** (`245150200111004`)
