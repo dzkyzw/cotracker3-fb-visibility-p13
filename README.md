@@ -1,6 +1,6 @@
 # P13 — CoTracker3: Perbaikan Status Keterlihatan dengan Uji Balik
 
-Repositori proyek akhir Mata Kuliah **Deep Learning**, Universitas Brawijaya.
+Repositori proyek akhir Mata Kuliah **Deep Learning**, Fakultas Ilmu Komputer Universitas Brawijaya.
 
 ## Tim Penulis
 - Muhammad Dzaky Dzulfahmy Waluyo (`245150207111015`)
