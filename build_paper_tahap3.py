@@ -178,7 +178,11 @@ def add_subsection_heading(doc: docx.Document, title: str) -> None:
     r.bold = True
 
 
-def add_equation(doc: docx.Document, eq_lines: List[str], eq_num: str) -> None:
+def add_equation(
+    doc: docx.Document,
+    eq_lines: List[List[Tuple[str, Optional[str]]]],
+    eq_num: str,
+) -> None:
     tbl = doc.add_table(rows=1, cols=2)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
@@ -195,14 +199,18 @@ def add_equation(doc: docx.Document, eq_lines: List[str], eq_num: str) -> None:
     p0.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p0.paragraph_format.space_before = Pt(2)
     p0.paragraph_format.space_after = Pt(2)
-    p0.paragraph_format.line_spacing = 1.08
-    for idx, line in enumerate(eq_lines):
+    p0.paragraph_format.line_spacing = 1.12
+    for idx, segs in enumerate(eq_lines):
         if idx > 0:
             p0.add_run("\n")
-        r0 = p0.add_run(line)
-        r0.font.name = "Times New Roman"
-        r0.font.size = Pt(9.2)
-        r0.italic = True
+        for text, sty in segs:
+            r0 = p0.add_run(text)
+            r0.font.name = "Times New Roman"
+            r0.font.size = Pt(9.2)
+            if sty in ("i", "isub"):
+                r0.italic = True
+            if sty in ("sub", "isub"):
+                r0.font.subscript = True
 
     p1 = c1.paragraphs[0]
     p1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
@@ -422,8 +430,8 @@ def build_paper() -> None:
     p_ban.paragraph_format.space_before = Pt(4)
     p_ban.paragraph_format.space_after = Pt(6)
     r_ban = p_ban.add_run(
-        "Proyek Akhir Deep Learning S1 — Kelas A (CIF61346), Semester Ganjil 2026/2027 "
-        "• Paket P13: CoTracker3 (Perbaikan Status Terlihat dengan Uji Balik) • Tahap 3: Paper Lengkap"
+        "Proyek Akhir Deep Learning S1 Kelas A (CIF61346), Semester Ganjil 2026/2027 "
+        "| Paket P13: CoTracker3 | Tahap 3: Paper Lengkap"
     )
     r_ban.font.name = "Times New Roman"
     r_ban.font.size = Pt(8.0)
@@ -440,14 +448,11 @@ def build_paper() -> None:
         doc,
         [
             ("Abstrak—", "bi"),
-            (
-                "Prediksi status keterlihatan (", None),
+            ("Prediksi status keterlihatan (", None),
             ("visible", "i"),
             (" vs ", None),
             ("occluded", "i"),
-            (") pada pelacakan titik jangka panjang (", None),
-            ("Tracking Any Point", "i"),
-            (") menentukan langsung metrik ", None),
+            (") pada pelacakan titik menentukan langsung metrik ", None),
             ("Occlusion Accuracy", "i"),
             (" (OA) dan ", None),
             ("Average Jaccard", "i"),
@@ -457,19 +462,15 @@ def build_paper() -> None:
             ("visibility", "i"),
             (" dan ", None),
             ("confidence", "i"),
-            (" dibekukan saat ", None),
-            ("pseudo-labeling", "i"),
-            (" video nyata, sementara keluaran biner ", None),
+            (" dibekukan saat pelatihan video nyata, sementara ", None),
             ("CoTrackerPredictor", "c"),
-            (" memakai ambang ketat ", None),
+            (" menerapkan ambang ketat ", None),
             ("vis_prob > 0,90", "c"),
-            (" tanpa uji konsistensi dua arah. Penelitian ini mengevaluasi modul uji balik (", None),
-            ("forward–backward check", "i"),
-            (") pasca-inferensi secara luring tanpa mengubah bobot maupun koordinat lintasan maju pada TAP-Vid DAVIS (10 video validasi untuk audit dan kalibrasi, 20 video uji terpisah untuk evaluasi akhir). Hasil audit 235 ", None),
+            (" tanpa uji konsistensi dua arah. Penelitian ini mengevaluasi modul uji balik pasca-inferensi luring tanpa mengubah bobot maupun koordinat lintasan maju pada TAP-Vid DAVIS (10 video validasi untuk kalibrasi, 20 video uji terpisah untuk evaluasi akhir). Audit 235 ", None),
             ("track", "i"),
-            (" validasi mengungkap bahwa 10,34% titik jangkar terakhir (", None),
+            (" validasi mengungkap bahwa 10,34% jangkar terakhir (", None),
             ("last visible", "i"),
-            (") ternyata sudah tertutup menurut anotasi acuan, dengan galat pulang ke kueri (", None),
+            (") sebenarnya sudah tertutup menurut anotasi acuan, dengan galat pulang ke kueri (", None),
             ("d", "i"),
             ("tq", "sub"),
             (") 4,05× lebih besar (5,86 vs 1,45 piksel) dan menyumbang 90,3% ", None),
@@ -478,29 +479,27 @@ def build_paper() -> None:
             ("track", "i"),
             (", 1.383 bingkai), ", None),
             ("baseline", "i"),
-            (" mencapai AJ 65,91% dan OA 86,51% (10,45 detik/video). Uji balik jangkar lama 2-bingkai menurunkan AJ menjadi 64,98% (ΔAJ −0,93%, 95% CI [−1,57; −0,36]) dengan biaya 2,04×, meskipun sedikit lebih tahan lonjakan sesaat dibanding aturan 1-bingkai. Pemilihan jangkar stabil berbasis kestabilan ", None),
-            ("confidence", "i"),
-            (" dan gerak lokal memangkas ", None),
-            ("false occlusion flip", "i"),
-            (" sebesar 52,7% (260 menjadi 123), dan mekanisme ", None),
-            ("gating/abstention", "i"),
-            (" selektif meniadakan seluruh ", None),
+            (" mencapai AJ 65,91% dan OA 86,51% (10,45 detik/video). Uji balik jangkar lama 2-bingkai menurunkan AJ menjadi 64,98% (ΔAJ −0,93%) dengan biaya 2,04×, meski sedikit lebih tahan lonjakan sesaat dibanding aturan 1-bingkai. Pemilihan jangkar stabil memangkas ", None),
             ("false occlusion", "i"),
-            (" baru (AJ 65,91%) sembari hanya memproses 10,36% ", None),
+            (" sebesar 52,7%, sementara ", None),
+            ("gating", "i"),
+            (" selektif meniadakan seluruh perubahan keliru (AJ 65,91%) pada biaya 1,47× dengan memproses 10,36% ", None),
             ("track", "i"),
-            (" (biaya turun ke 1,47×). Eksperimen diagnostik jangkar ", None),
+            (". Diagnostik jangkar ", None),
             ("oracle", "i"),
-            (" berbasis anotasi acuan tetap menurunkan AJ (−2,20% dengan koordinat maju; −1,56% dengan koordinat acuan), membuktikan bahwa akar kegagalan tidak hanya pada reliabilitas jangkar, melainkan juga karena jarak siklus satu arah mencampuradukkan ", None),
+            (" tetap menurunkan AJ (−2,20% dengan koordinat maju; −1,56% dengan koordinat acuan), membuktikan bahwa kegagalan dipicu oleh ", None),
+            ("anchor drift", "i"),
+            (" sekaligus ketidakcocokan jarak siklus satu arah untuk membedakan ", None),
             ("tracking drift", "i"),
-            (" dengan oklusi di atas ", None),
+            (" dari oklusi di atas ", None),
             ("baseline", "i"),
-            (" yang sudah ber-", None),
+            (" ber-", None),
             ("recall", "i"),
-            (" oklusi tinggi (92,56%). Sebaliknya, pembanding murah berupa kalibrasi ambang bawaan (", None),
+            (" tinggi (92,56%). Sebaliknya, kalibrasi ambang bawaan (", None),
             ("vis_prob > 0,70", "c"),
             (" atau ", None),
             ("vis×conf > 0,70", "c"),
-            (") pada biaya 1,00× meningkatkan AJ secara signifikan menjadi 69,34% (+3,43%, 95% CI [+1,95; +5,08]) dan 69,36% (+3,45%, 95% CI [+2,18; +4,87]) pada 19 dari 20 video uji.", None),
+            (") pada biaya 1,00× meningkatkan AJ secara signifikan menjadi 69,34% dan 69,36% (+3,45%) pada 19 dari 20 video uji.", None),
         ],
         font_size=8.6,
         first_line_indent=0.0,
@@ -561,19 +560,18 @@ def build_paper() -> None:
     ])
 
     add_rich_paragraph(doc, [
-        ("Penelitian ini menguji secara sistematis ", None), ("hipotesis paket P13", "b"),
-        (" bahwa menandai titik sebagai ", None), ("occluded", "i"),
+        ("Penelitian ini menguji hipotesis paket P13 bahwa menandai titik sebagai ", None), ("occluded", "i"),
         (" hanya ketika jarak Euclidean antara lintasan maju dan lintasan balik melampaui ambang validasi pada dua bingkai berturut-turut akan meningkatkan skor OA dan AJ pada klip TAP-Vid DAVIS dibandingkan ", None),
         ("cotracker3_offline", "c"),
-        (" asli maupun aturan satu bingkai tunggal, tanpa mengubah koordinat lintasan maju. Lebih lanjut, untuk menjawab temuan ", None),
+        (" asli maupun aturan satu bingkai tunggal, tanpa mengubah koordinat lintasan maju. Untuk menyelidiki temuan ", None),
         ("anchor drift", "i"),
-        (" dan memastikan perbandingan yang adil secara biaya, kami memperluas rancangan eksperimen dengan: (1) audit reliabilitas lokasi jangkar per ", None),
+        (" sekaligus menjaga kesetaraan biaya komputasi, eksperimen diperluas dengan: (1) audit reliabilitas lokasi jangkar per ", None),
         ("track", "i"), ("; (2) pembanding murah berupa kalibrasi ambang bawaan ", None),
         ("visibility", "i"), (" dan ", None), ("vis×conf", "c"),
-        (" (biaya 1,00×); (3) pemilihan jangkar stabil berbasis kestabilan ", None),
-        ("confidence", "i"), (" serta gerak lokal dipadukan dengan mekanisme ", None),
-        ("gating/abstention", "i"), (" dan uji balik selektif hemat biaya; serta (4) eksperimen diagnostik jangkar ", None),
-        ("oracle", "i"), (" berbasis anotasi acuan guna mengisolasi apakah akar kendala terletak pada pemilihan jangkar atau pada kecocokan jarak siklus itu sendiri.", None),
+        (" pada biaya 1,00×; (3) pemilihan jangkar stabil berbasis ", None),
+        ("confidence", "i"), (" dan gerak lokal yang dipadukan dengan ", None),
+        ("gating", "i"), (" serta uji balik selektif; dan (4) diagnostik jangkar ", None),
+        ("oracle", "i"), (" berbasis anotasi acuan untuk memisahkan kesalahan pemilihan jangkar dari keterbatasan jarak siklus.", None),
     ])
 
     # =========================================================================
@@ -609,41 +607,38 @@ def build_paper() -> None:
     add_rich_paragraph(doc, [
         ("Seluruh perbaikan dikemas dalam modul ", None), ("toggleable", "i"),
         (" pasca-inferensi secara luring (karena pelacakan mundur mengakses bingkai setelah ", None),
-        ("t", "i"), ("q", "sub"), (") dan ", None),
-        ("tidak pernah mengubah koordinat lintasan maju", "b"), (" ", None),
+        ("t", "i"), ("q", "sub"), (") dan tidak mengubah koordinat lintasan maju ", None),
         ("P", "i"), ("fwd", "sub"), (". Pertama, titik jangkar ", None), ("t", "i"), ("a", "sub"),
         (" ≥ ", None), ("t", "i"), ("q", "sub"), (" dipilih dengan tiga strategi pembanding:", None),
     ])
 
     add_rich_paragraph(doc, [
-        ("1) Jangkar Lama (", "b"), ("Last Visible", "bi"), ("): ", "b"),
+        ("1) Jangkar Lama (", "i"), ("Last Visible", "i"), ("): ", "i"),
         ("bingkai terakhir ", None), ("t", "i"), ("last", "sub"), (" ≥ ", None), ("t", "i"), ("q", "sub"),
         (" saat ", None), ("baseline", "i"), (" masih memprediksi titik terlihat. Jika tidak ada bingkai terlihat sesudah ", None),
         ("t", "i"), ("q", "sub"), (", jangkar ditetapkan ke ", None), ("t", "i"), ("q", "sub"),
-        (" sehingga tidak ada rentang uji balik yang mengubah status bawaan.", None),
+        (" sehingga status bawaan tidak berubah.", None),
     ], first_line_indent=0.12)
 
     add_rich_paragraph(doc, [
-        ("2) Jangkar Stabil (", "b"), ("Stable Segment", "bi"), ("): ", "b"),
+        ("2) Jangkar Stabil (", "i"), ("Stable Segment", "i"), ("): ", "i"),
         ("untuk mencegah ", None), ("anchor drift", "i"),
-        (", kami mendefinisikan bingkai ", None), ("t", "i"),
-        (" sebagai stabil apabila memenuhi syarat serentak: prediksi terlihat (", None),
-        ("v", "i"), ("t", "sub"), (" ≥ 0,95), keyakinan tinggi (", None), ("c", "i"), ("t", "sub"),
-        (" ≥ 0,80), dan kecepatan gerak lokal antar-bingkai ‖", None), ("P", "i"), ("fwd,t", "sub"),
+        (", bingkai ", None), ("t", "i"),
+        (" dinyatakan stabil apabila memenuhi syarat serentak: ", None),
+        ("v", "i"), ("t", "sub"), (" ≥ 0,95, ", None), ("c", "i"), ("t", "sub"),
+        (" ≥ 0,80, dan kecepatan lokal ‖", None), ("P", "i"), ("fwd,t", "sub"),
         (" − ", None), ("P", "i"), ("fwd,t−1", "sub"), ("‖", None), ("2", "sub"), (" ≤ 15 piksel/bingkai. Jangkar stabil ", None),
-        ("t", "i"), ("stab", "sub"), (" dipilih pada bingkai terakhir yang mengakhiri segmen stabil kontinu minimal ", None),
-        ("L", "i"), (" = 5 bingkai berturut-turut. Jika suatu ", None), ("track", "i"),
-        (" tidak memiliki segmen stabil sepanjang ", None), ("L", "i"),
-        (", jangkar ditandai tidak tersedia (", None), ("abstain", "i"), (").", None),
+        ("t", "i"), ("stab", "sub"), (" dipilih pada bingkai terakhir dari segmen stabil kontinu minimal ", None),
+        ("L", "i"), (" = 5 bingkai; jika tidak tersedia, titik ditandai ", None), ("abstain", "i"), (".", None),
     ], first_line_indent=0.12)
 
     add_rich_paragraph(doc, [
-        ("3) Diagnostik Jangkar Oracle (Batas Atas GT): ", "b"),
-        ("untuk mengisolasi penyebab kegagalan sesuai arahan evaluasi diagnostik, jangkar ", None),
-        ("t", "i"), ("oracle", "sub"), (" dipilih pada bingkai terakhir yang benar-benar terlihat menurut anotasi ", None),
-        ("ground truth", "i"), (" (GT), diuji pada dua varian: memakai koordinat prediksi maju (", None),
-        ("Oracle-Maju", "i"), (") dan memakai koordinat GT eksak (", None), ("Oracle-GT", "i"),
-        ("). Varian ini ditandai khusus sebagai batas atas diagnostik dan bukan metode inferensi praktis.", None),
+        ("3) Diagnostik Jangkar Oracle (Batas Atas GT): ", "i"),
+        ("untuk mengisolasi penyebab kegagalan, jangkar ", None),
+        ("t", "i"), ("oracle", "sub"), (" dipilih pada bingkai terakhir yang benar-benar terlihat menurut ", None),
+        ("ground truth", "i"), (" (GT) dalam dua varian: memakai koordinat prediksi maju (", None),
+        ("Oracle-Maju", "i"), (") dan koordinat GT eksak (", None), ("Oracle-GT", "i"),
+        ("). Varian ini hanya dipakai sebagai batas atas diagnostik.", None),
     ], first_line_indent=0.12)
 
     add_rich_paragraph(doc, [
@@ -652,16 +647,22 @@ def build_paper() -> None:
         (". Model ", None), ("cotracker3_offline", "c"),
         (" dijalankan mundur dari titik jangkar, lalu lintasan baliknya dibalik kembali sejajar waktu asli. Untuk setiap bingkai valid ", None),
         ("t", "i"), (" ∈ [", None), ("t", "i"), ("q", "sub"), (", ", None), ("t", "i"), ("a", "sub"),
-        ("], dihitung jarak siklus Euclidean (skala 256×256) serta ", None),
-        ("galat pulang ke kueri", "b"), (" (", None), ("anchor return error", "i"),
-        (") pada bingkai kueri ", None), ("t", "i"), ("q", "sub"), (":", None),
+        ("], dihitung jarak siklus Euclidean (skala 256×256) serta galat pulang ke kueri (", None),
+        ("anchor return error", "i"), (") pada bingkai kueri ", None), ("t", "i"), ("q", "sub"), (":", None),
     ])
 
-    add_equation(doc, ["dt = ‖Pfwd,t − Pbwd,t‖2", "dtq = ‖Pfwd,tq − Pbwd,tq‖2"], "1")
+    add_equation(
+        doc,
+        [
+            [("d", "i"), ("t", "isub"), (" = ‖", None), ("P", "i"), ("fwd,", "sub"), ("t", "isub"), (" − ", None), ("P", "i"), ("bwd,", "sub"), ("t", "isub"), ("‖", None), ("2", "sub")],
+            [("d", "i"), ("tq", "isub"), (" = ‖", None), ("P", "i"), ("fwd,", "sub"), ("tq", "isub"), (" − ", None), ("P", "i"), ("bwd,", "sub"), ("tq", "isub"), ("‖", None), ("2", "sub")],
+        ],
+        "1",
+    )
 
     add_rich_paragraph(doc, [
         ("Besaran ", None), ("d", "i"), ("tq", "sub"),
-        (" berfungsi sebagai pemeriksaan reliabilitas jangkar tanpa GT: karena posisi kueri di ", None),
+        (" memeriksa reliabilitas jangkar tanpa GT: karena posisi kueri di ", None),
         ("t", "i"), ("q", "sub"),
         (" dijamin terlihat dan eksak, lintasan balik dari jangkar yang bebas ", None),
         ("drift", "i"), (" seharusnya kembali mendekati titik kueri (", None), ("d", "i"), ("tq", "sub"),
@@ -669,44 +670,37 @@ def build_paper() -> None:
     ])
 
     add_rich_paragraph(doc, [
-        ("Ketiga, kami membandingkan aturan keputusan keterlihatan berikut pada lintasan maju yang sama: (a) ", None),
-        ("Baseline asli", "b"), (" (", None), ("v > 0,90", "c"), ("); (b) ", None),
-        ("Pembanding murah kalibrasi ambang", "b"), (" (tanpa uji balik, biaya 1,00×) menggunakan ", None),
-        ("v > τv", "c"), (" dan ", None), ("v·c > τvc", "c"), ("; (c) ", None),
-        ("Aturan 1-Bingkai", "b"), (" (mengubah ", None), ("visible → occluded", "i"),
-        (" tiap kali ", None), ("d", "i"), ("t", "sub"), (" > τ pada satu bingkai); (d) ", None),
-        ("Aturan 2-Bingkai Berturut-turut", "b"), (" (mengubah hanya pada deretan minimal dua bingkai berturut-turut dengan ", None),
-        ("d", "i"), ("t", "sub"), (" > τ, revisi dimulai sejak bingkai pertama dalam deretan); (e) ", None),
-        ("Jangkar Stabil + Gating/Abstention", "b"),
-        (" yang mempertahankan status semula kecuali jangkar stabil valid, ", None), ("d", "i"), ("tq", "sub"),
-        (" ≤ τ", None), ("ret", "sub"), (", deretan ≥ 2 bingkai ", None), ("d", "i"), ("t", "sub"),
-        (" > τ terpenuhi, dan bukti lokal mendukung (", None), ("v·c < γvc", "c"),
-        ("); serta (f) ", None), ("Uji Balik Selektif Hemat Biaya", "b"),
-        (" yang hanya menjalankan pelacakan mundur pada ", None), ("track", "i"),
-        (" yang memiliki setidaknya satu bingkai terlihat meragukan (", None), ("v·c < γvc", "c"),
-        ("), dan melewati seluruh ", None), ("backward pass", "i"),
+        ("Ketiga, kami membandingkan enam varian keputusan keterlihatan pada lintasan maju yang identik: (a) Baseline asli (", None),
+        ("v > 0,90", "c"), ("); (b) Pembanding murah kalibrasi ambang tanpa uji balik (biaya 1,00×) menggunakan ", None),
+        ("v > τv", "c"), (" dan ", None), ("v·c > τvc", "c"),
+        ("; (c) Aturan 1-Bingkai yang mengubah ", None), ("visible → occluded", "i"),
+        (" tiap kali ", None), ("d", "i"), ("t", "sub"),
+        (" > τ; (d) Aturan 2-Bingkai Berturut-turut yang hanya mengubah pada deretan minimal dua bingkai berturut-turut dengan ", None),
+        ("d", "i"), ("t", "sub"),
+        (" > τ (revisi dimulai sejak bingkai pertama dalam deretan); (e) Jangkar Stabil + Gating yang mempertahankan status awal kecuali jangkar stabil valid, ", None),
+        ("d", "i"), ("tq", "sub"), (" ≤ τ", None), ("ret", "sub"),
+        (", deretan ≥ 2 bingkai ", None), ("d", "i"), ("t", "sub"),
+        (" > τ terpenuhi, dan skor lokal meragukan (", None), ("v·c < γvc", "c"),
+        ("); serta (f) Uji Balik Selektif yang hanya melacak balik ", None),
+        ("track", "i"), (" dengan minimal satu bingkai terlihat meragukan (", None),
+        ("v·c < γvc", "c"), ("), dan melewati ", None), ("backward pass", "i"),
         (" bila tidak ada ", None), ("track", "i"), (" meragukan pada video tersebut.", None),
     ])
 
     add_subsection_heading(doc, "C. Data, Pembagian Data, dan Pemecahan Kondisi Oklusi")
     add_rich_paragraph(doc, [
         ("Evaluasi menggunakan ", None), ("benchmark", "i"),
-        (" video nyata TAP-Vid DAVIS [2], [3] (30 video asal DAVIS 2017 [3] dengan anotasi titik dan protokol TAP-Vid [2]) yang diubah ukurannya ke 256×256 piksel dengan protokol ", None),
+        (" video nyata TAP-Vid DAVIS [2], [3] (30 video DAVIS 2017 [3] beranotasi TAP-Vid [2]) pada resolusi 256×256 piksel dengan protokol ", None),
         ("first query", "i"),
-        (" (kueri diambil pada bingkai pertama titik terlihat; evaluasi dilakukan pada seluruh bingkai ", None),
-        ("t > t", "i"), ("q", None),
+        (" (kueri pada bingkai pertama titik terlihat; evaluasi pada seluruh bingkai ", None),
+        ("t > t", "i"), ("q", "sub"),
         ("). Untuk mencegah kebocoran data, 30 video dibagi deterministik (", None), ("seed=42", "c"),
-        (") pada level video menjadi ", None), ("10 video validasi", "b"),
-        (" (235 ", None), ("track", "i"), (", 616 bingkai: ", None),
-        ("car-roundabout, car-shadow, dogs-jump, drift-chicane, drift-straight, gold-fish, horsejump-high, lab-coat, mbike-trick, pigs", "c"),
-        (") khusus untuk audit jangkar serta kalibrasi seluruh ambang, dan ", None), ("20 video uji terpisah", "b"),
-        (" (415 ", None), ("track", "i"), (", 1.383 bingkai: ", None),
-        ("bike-packing, blackswan, bmx-trees, breakdance, camel, cows, dance-twirl, dog, goat, india, judo, kite-surf, libby, loading, motocross-jump, paragliding-launch, parkour, scooter-black, shooting, soapbox", "c"),
-        (") yang baru dibuka pada evaluasi akhir Tahap 3. Selain agregat, hasil data uji dipecah ke tiga kondisi oklusi GT: ", None),
-        ("oklusi singkat", "b"), (" (durasi 1–5 bingkai; 250 segmen, 633 bingkai), ", None),
-        ("oklusi panjang", "b"), (" (durasi ≥ 6 bingkai; 261 segmen, 5.429 bingkai), serta ", None),
-        ("kondisi kemunculan kembali (reappearance)", "b"),
-        (" yang mencakup segmen oklusi sebelum muncul kembali (3.027 bingkai), oklusi terminal hingga akhir klip (3.035 bingkai), dan bingkai terlihat pasca-muncul-kembali (4.958 bingkai).", None),
+        (") pada level video menjadi 10 video validasi (235 ", None), ("track", "i"),
+        (", 616 bingkai) untuk audit jangkar serta kalibrasi seluruh ambang, dan 20 video uji terpisah (415 ", None), ("track", "i"),
+        (", 1.383 bingkai; daftar lengkap tersimpan pada ", None),
+        ("p13_full_results.json", "c"), (") yang baru dibuka pada evaluasi akhir Tahap 3. Hasil uji juga dipecah ke tiga rezim oklusi GT: oklusi singkat (1–5 bingkai; 250 segmen, 633 bingkai), oklusi panjang (≥ 6 bingkai; 261 segmen, 5.429 bingkai), serta kemunculan kembali (", None),
+        ("reappearance", "i"),
+        (") yang mencakup oklusi sebelum muncul kembali (3.027 bingkai), oklusi terminal (3.035 bingkai), dan bingkai terlihat pasca-muncul-kembali (4.958 bingkai).", None),
     ])
 
     add_subsection_heading(doc, "D. Metrik Evaluasi, Ketidakpastian, dan Pengaturan Reprodusibilitas")
@@ -759,32 +753,27 @@ def build_paper() -> None:
     add_rich_paragraph(doc, [
         ("Pada 10 video validasi (235 ", None), ("track", "i"), (", 616 bingkai), ", None),
         ("baseline", "i"), (" ", None), ("cotracker3_offline", "c"),
-        (" mereproduksi tepat angka Tahap 2: AJ = ", None), (fmt_id(val["baseline"]["AJ"]) + "%", "b"),
-        (", OA = ", None), (fmt_id(val["baseline"]["OA"]) + "%", "b"),
-        (", dan δ", None), ("vis", "sup"), ("avg", "sub"), (" = ", None), (fmt_id(val["baseline"]["delta_vis_avg"]) + "%", "b"),
+        (" mereproduksi tepat angka Tahap 2: AJ ", None), (fmt_id(val["baseline"]["AJ"]) + "%", None),
+        (", OA ", None), (fmt_id(val["baseline"]["OA"]) + "%", None),
+        (", dan δ", None), ("vis", "sup"), ("avg", "sub"), (" ", None), (fmt_id(val["baseline"]["delta_vis_avg"]) + "%", None),
         (", dengan rata-rata waktu inferensi 5,852 detik/video (95,00 ms/bingkai pada RTX 4060). Audit per ", None),
         ("track", "i"), (" (Tabel II dan Gambar 1) mengungkap penyebab utama degradasi uji balik: dari 232 ", None),
         ("track", "i"), (" berjangkar valid pada strategi ", None), ("Jangkar Lama", "i"),
-        (", sebanyak ", None), ("24 jangkar (10,34%) sebenarnya sudah tertutup menurut GT", "b"),
-        (". Kedua kelompok jangkar ini terpisah tajam oleh fitur reliabilitas tanpa GT: jangkar yang benar-benar terlihat memiliki panjang segmen stabil rata-rata 18,42 bingkai dan galat pulang ke kueri ", None),
+        (", sebanyak 24 jangkar (10,34%) sebenarnya sudah tertutup menurut GT. Kedua kelompok jangkar ini terpisah tajam oleh fitur reliabilitas tanpa GT: jangkar yang benar-benar terlihat memiliki segmen stabil rata-rata 18,42 bingkai dan galat pulang ke kueri ", None),
         ("d", "i"), ("tq", "sub"), (" = 1,45 piksel, sedangkan jangkar yang tertutup hanya bertahan 4,29 bingkai stabil dengan ", None),
-        ("d", "i"), ("tq", "sub"), (" = 5,86 piksel (4,05× lebih besar). Dampaknya sangat nyata: pada τ = 16 piksel, ", None),
-        ("56 dari 62 (90,3%) false occlusion", "b"),
+        ("d", "i"), ("tq", "sub"), (" = 5,86 piksel (4,05× lebih besar). Akibatnya, pada τ = 16 piksel, 56 dari 62 (90,3%) ", None),
+        ("false occlusion", "i"),
         (" pada jangkar lama berasal langsung dari 24 jangkar tertutup tersebut.", None),
     ])
 
     add_rich_paragraph(doc, [
-        ("Beralih ke ", None), ("Jangkar Stabil", "b"),
-        (" meningkatkan kemurnian jangkar GT-terlihat dari 89,66% menjadi ", None), ("94,93%", "b"),
-        (" (memangkas jangkar tertutup lebih dari separuhnya: 24 → 11), menurunkan rata-rata jarak FB pada bingkai terlihat (1,61 → 1,28 piksel), dan memangkas ", None),
-        ("false occlusion", "i"), (" pada τ = 5 piksel sebesar 38,1% (533 → 330 bingkai). Namun, hasil diagnostik ", None),
-        ("Jangkar Oracle", "b"),
-        (" pada validasi langsung menunjukkan fakta penting: meski 100% jangkar berada pada bingkai GT-terlihat, ", None),
+        ("Beralih ke jangkar stabil meningkatkan kemurnian jangkar GT-terlihat dari 89,66% menjadi 94,93% (memangkas jangkar tertutup dari 24 menjadi 11), menurunkan rata-rata jarak FB pada bingkai terlihat (1,61 menjadi 1,28 piksel), dan memangkas ", None),
+        ("false occlusion", "i"), (" pada τ = 5 piksel sebesar 38,1% (dari 533 menjadi 330 bingkai). Namun, diagnostik jangkar ", None),
+        ("oracle", "i"), (" menunjukkan bahwa meski 100% jangkar berada pada bingkai GT-terlihat, ", None),
         ("Oracle-Maju", "i"), (" tetap menghasilkan 1.193 ", None), ("false occlusion", "i"),
         (" (τ = 5 px) dan 328 ", None), ("false occlusion", "i"),
         (" (τ = 16 px) dengan ", None), ("d", "i"), ("tq", "sub"),
-        (" rata-rata 6,81 piksel, karena bingkai terakhir GT-terlihat sering terjadi sesaat sebelum titik menghilang atau pasca-deformasi berat di mana pelacakan mundur mengakumulasi ", None),
-        ("drift", "i"), (".", None),
+        (" rata-rata 6,81 piksel, karena bingkai terakhir GT-terlihat sering berada tepat sebelum oklusi atau sesudah deformasi berat.", None),
     ])
 
     # Switch to 1-column temporarily for wide Table II + Figure 1 + Table III
@@ -889,7 +878,6 @@ def build_paper() -> None:
         col_aligns=[WD_ALIGN_PARAGRAPH.LEFT] + [WD_ALIGN_PARAGRAPH.CENTER] * 6,
         font_size=7.4,
         highlight_rows={1, 2},
-        bold_rows={2},
         note_text="Catatan: Nilai δ_vis_avg identik 80,03% pada seluruh baris validasi. Seluruh ambang terbaik (vis > 0,70; vis×conf > 0,70; τ = 16 px untuk jangkar lama/stabil/oracle; serta τ = 5 px, d_tq ≤ 2 px, vis×conf < 0,85 untuk gating selektif) dikunci sepenuhnya sebelum membuka 20 video uji.",
     )
 
@@ -898,64 +886,52 @@ def build_paper() -> None:
 
     add_subsection_heading(doc, "B. Hasil Evaluasi Final pada Subset Uji Terpisah (20 Video)")
     add_rich_paragraph(doc, [
-        ("Seluruh konfigurasi yang telah dikunci dari validasi dievaluasi pada ", None),
-        ("20 video uji terpisah", "b"), (" (415 ", None), ("track", "i"),
-        (", 1.383 bingkai) dengan protokol ", None), ("first query", "i"),
-        (" dan rentang evaluasi yang identik. Ringkasan lengkap disajikan pada ", None),
-        ("Tabel IV", "b"), (" dan ", None), ("Gambar 2", "b"),
-        (". Pada seluruh metode, nilai δ", None), ("vis", "sup"), ("avg", "sub"),
-        (" tepat sama (", None), ("75,60%", "b"),
-        ("), memverifikasi bahwa koordinat lintasan maju tidak pernah diubah dan seluruh selisih AJ maupun OA bersumber murni dari keputusan status keterlihatan.", None),
+        ("Seluruh konfigurasi yang dikunci dari validasi dievaluasi pada 20 video uji terpisah (415 ", None),
+        ("track", "i"), (", 1.383 bingkai) dengan protokol ", None), ("first query", "i"),
+        (" yang identik (Tabel IV dan Gambar 2). Pada seluruh metode, nilai δ", None),
+        ("vis", "sup"), ("avg", "sub"),
+        (" tepat sama (75,60%), memverifikasi bahwa koordinat lintasan maju tidak pernah diubah dan seluruh selisih AJ maupun OA bersumber murni dari keputusan status keterlihatan.", None),
     ])
 
     add_rich_paragraph(doc, [
-        ("Terdapat empat temuan utama pada data uji. ", None),
-        ("Pertama", "b"), (", ", None), ("baseline", "i"), (" ", None), ("cotracker3_offline", "c"),
+        ("Terdapat empat temuan utama pada data uji. Pertama, ", None),
+        ("baseline", "i"), (" ", None), ("cotracker3_offline", "c"),
         (" mencapai AJ 65,91% dan OA 86,51% dengan ", None), ("Occlusion Recall", "i"),
         (" sangat tinggi (92,56%), tetapi ", None), ("Occlusion Precision", "i"),
         (" rendah (63,04%) dan ", None), ("False Occlusion Rate", "i"),
-        (" sebesar 17,53% (52,0% ", None), ("track", "i"),
+        (" 17,53% (52,0% ", None), ("track", "i"),
         (" mengalami minimal satu ", None), ("false occlusion", "i"),
-        ("). Akibatnya, ", None), ("pembanding murah", "b"),
-        (" berupa kalibrasi ambang bawaan tanpa uji balik (biaya 1,00×) langsung mendongkrak kinerja secara signifikan secara statistik: ", None),
-        ("vis > 0,70", "c"), (" mencapai ", None), ("AJ 69,34% (ΔAJ +3,43%, 95% CI [+1,95; +5,08])", "b"),
-        (" dan ", None), ("OA 90,55% (ΔOA +4,04%, 95% CI [+2,23; +6,31])", "b"),
-        (" dengan menurunkan FO hampir separuhnya ke 9,00% (30,6% ", None), ("track", "i"),
-        ("), unggul pada 19 dari 20 video uji. Kalibrasi ", None), ("vis×conf > 0,70", "c"),
-        (" mencatat AJ tertinggi ", None), ("69,36% (ΔAJ +3,45%, 95% CI [+2,18; +4,87])", "b"),
-        (" pada biaya 1,00× yang sama.", None),
+        ("). Akibatnya, kalibrasi ambang bawaan tanpa uji balik (biaya 1,00×) langsung meningkatkan kinerja secara signifikan: ", None),
+        ("vis > 0,70", "c"), (" mencapai AJ 69,34% (ΔAJ +3,43%, 95% CI [+1,95; +5,08]) dan OA 90,55% (ΔOA +4,04%, 95% CI [+2,23; +6,31]) dengan menurunkan FO ke 9,00%, unggul pada 19 dari 20 video uji. Kalibrasi ", None),
+        ("vis×conf > 0,70", "c"), (" mencatat AJ tertinggi 69,36% (ΔAJ +3,45%, 95% CI [+2,18; +4,87]) pada biaya 1,00×.", None),
     ])
 
     add_rich_paragraph(doc, [
-        ("Kedua", "b"), (", pada mekanisme uji balik ", None), ("Jangkar Lama", "i"),
-        (", aturan 2-bingkai berturut-turut memang sedikit lebih baik dibanding 1-bingkai (pada τ = 5 px: AJ 61,94% vs 61,87%, menyaring 18 ", None),
+        ("Kedua, pada mekanisme uji balik ", None), ("Jangkar Lama", "i"),
+        (", aturan 2-bingkai sedikit lebih baik dibanding 1-bingkai (pada τ = 5 px: AJ 61,94% vs 61,87%, menyaring 18 ", None),
         ("false occlusion", "i"),
-        (" sesaat), namun keduanya tetap menurunkan kinerja secara signifikan di bawah ", None),
+        (" sesaat), namun keduanya tetap menurunkan kinerja di bawah ", None),
         ("baseline", "i"), (" baik pada τ = 5 px (ΔAJ −3,97%, 1.199 ", None),
         ("flip", "i"), (" salah vs 124 benar) maupun τ = 16 px (AJ 64,98%, ΔAJ −0,93%, 95% CI [−1,57; −0,36], 260 ", None),
         ("flip", "i"), (" salah vs 11 benar) dengan biaya 2,04× (21,31 detik/video).", None),
     ])
 
     add_rich_paragraph(doc, [
-        ("Ketiga", "b"), (", perbaikan pemilihan jangkar dan ", None), ("gating", "i"),
-        (" bekerja sesuai rancangan: ", None), ("Jangkar Stabil", "b"),
-        (" meningkatkan kemurnian jangkar GT-terlihat pada data uji dari 91,29% menjadi 93,82%, memangkas ", None),
-        ("flip", "i"), (" salah sebesar ", None), ("52,7%", "b"),
-        (" (260 → 123 bingkai; ", None), ("track", "i"),
-        (" terdampak ", None), ("false flip", "i"), (" turun dari 18 → 8), serta mengurangi penurunan AJ hampir separuhnya (−0,93% → −0,49%). Menambahkan ", None),
-        ("Gating/Abstention", "b"), (" (", None), ("d", "i"), ("tq", "sub"),
+        ("Ketiga, perbaikan pemilihan jangkar dan ", None), ("gating", "i"),
+        (" bekerja sesuai rancangan. Jangkar stabil meningkatkan kemurnian jangkar GT-terlihat dari 91,29% menjadi 93,82%, memangkas ", None),
+        ("flip", "i"), (" salah sebesar 52,7% (dari 260 menjadi 123 bingkai; ", None),
+        ("track", "i"), (" terdampak turun dari 18 menjadi 8), serta mengurangi penurunan AJ hampir separuhnya (−0,93% menjadi −0,49%). Menambahkan ", None),
+        ("gating", "i"), (" (", None), ("d", "i"), ("tq", "sub"),
         (" ≤ 2,0 px dan ", None), ("vis×conf < 0,85", "c"),
-        (") meniadakan 100% ", None), ("false occlusion", "i"),
-        (" baru (0 ", None), ("flip", "i"), (" salah, AJ 65,91%, OA 86,51%). Ketika dijalankan secara ", None),
-        ("Selektif", "b"),
-        (", hanya ", None), ("10,36% track (43/415)", "b"),
-        (" yang dilacak balik—8 dari 20 video uji tidak menjalankan ", None), ("backward pass", "i"),
-        (" sama sekali (0,00 detik tambahan)—sehingga waktu ekstra turun 54,4% dari +10,87 menjadi +4,96 detik/video (rasio ", None),
-        ("overhead", "i"), (" turun dari 2,04× ke ", None), ("1,47×", "b"), (").", None),
+        (") meniadakan seluruh ", None), ("false occlusion", "i"),
+        (" baru (0 ", None), ("flip", "i"), (" salah, AJ 65,91%). Ketika dijalankan secara selektif, hanya 10,36% ", None),
+        ("track", "i"), (" (43/415) yang dilacak balik (8 dari 20 video uji melewati ", None),
+        ("backward pass", "i"), (" sepenuhnya), sehingga waktu ekstra turun 54,4% dari +10,87 menjadi +4,96 detik/video (", None),
+        ("overhead", "i"), (" turun dari 2,04× ke 1,47×).", None),
     ])
 
     add_rich_paragraph(doc, [
-        ("Keempat", "b"), (", eksperimen diagnostik ", None), ("Jangkar Oracle", "b"),
+        ("Keempat, eksperimen diagnostik jangkar ", None), ("oracle", "i"),
         (" pada 20 video uji mengonfirmasi temuan validasi: baik ", None), ("Oracle-Maju", "i"),
         (" (AJ 63,71%, ΔAJ −2,20%, 95% CI [−3,57; −1,09], 559 ", None), ("flip", "i"),
         (" salah) maupun ", None), ("Oracle-GT", "i"),
@@ -1026,7 +1002,6 @@ def build_paper() -> None:
         col_aligns=[WD_ALIGN_PARAGRAPH.LEFT] + [WD_ALIGN_PARAGRAPH.CENTER] * 10,
         font_size=6.8,
         highlight_rows={1, 2, 9},
-        bold_rows={1, 2},
         note_text=(
             "Catatan: Nilai δ_vis_avg identik 75,60% pada seluruh baris (koordinat lintasan maju tidak diubah). "
             "95% CI dihitung dengan 10.000 bootstrap berpasangan per video (seed=42). Occ-P/Occ-R = Precision/Recall kelas oklusi (%); "
@@ -1053,23 +1028,19 @@ def build_paper() -> None:
 
     add_subsection_heading(doc, "C. Pemecahan Kondisi Oklusi (Singkat, Panjang, dan Muncul Kembali)")
     add_rich_paragraph(doc, [
-        ("Tabel V dan Gambar 3 membedah kinerja pada berbagai rezim oklusi di 20 video uji. Pada ", None),
-        ("oklusi singkat (1–5 bingkai)", "b"),
-        (", ", None), ("baseline", "i"), (" memiliki ", None), ("recall", "i"),
-        (" 87,05%, lebih rendah dibanding ", None), ("oklusi panjang (≥ 6 bingkai)", "b"),
-        (" sebesar 93,20%. Uji balik ", None), ("Jangkar Lama 2-Bingkai", "i"),
-        (" memang menaikkan ", None), ("recall", "i"),
+        ("Tabel V dan Gambar 3 membedah kinerja pada berbagai rezim oklusi di 20 video uji. Pada oklusi singkat (1–5 bingkai), ", None),
+        ("baseline", "i"), (" memiliki ", None), ("recall", "i"),
+        (" 87,05%, lebih rendah dibanding oklusi panjang (≥ 6 bingkai) sebesar 93,20%. Uji balik ", None),
+        ("Jangkar Lama 2-Bingkai", "i"), (" memang menaikkan ", None), ("recall", "i"),
         (" oklusi singkat menjadi 89,73% (τ = 5 px) dan 88,15% (τ = 16 px), serta ", None),
-        ("recall", "i"), (" oklusi panjang menjadi 95,17% (τ = 5 px). Namun, temuan paling mencolok muncul pada kondisi ", None),
-        ("pasca-muncul-kembali (post-reappearance visible, 4.958 bingkai)", "b"),
-        (": ", None), ("baseline", "i"), (" ", None), ("cotracker3_offline", "c"),
-        (" hanya mencapai akurasi terlihat ", None), ("66,36%", "b"),
-        (" (artinya ", None), ("33,64% bingkai terlihat setelah objek muncul kembali tetap keliru dianggap tertutup!", "b"),
-        ("). Karena uji balik bersifat satu arah (", None), ("visible → occluded", "i"),
-        ("), ia justru memperburuk akurasi pasca-muncul-kembali menjadi 63,70% (τ = 5 px) dan 65,67% (τ = 16 px). Sebaliknya, melonggarkan ambang bawaan (", None),
-        ("vis > 0,70", "c"), (") langsung memulihkan akurasi terlihat pasca-muncul-kembali sebesar ", None),
-        ("+10,81 poin persentase", "b"), (" menjadi ", None), ("77,17%", "b"),
-        (", jauh melampaui penurunan moderat pada ", None), ("recall", "i"), (" oklusi.", None),
+        ("recall", "i"), (" oklusi panjang menjadi 95,17% (τ = 5 px). Namun, temuan paling mencolok muncul pada kondisi pasca-muncul-kembali (", None),
+        ("post-reappearance visible", "i"), (", 4.958 bingkai): ", None),
+        ("baseline", "i"), (" ", None), ("cotracker3_offline", "c"),
+        (" hanya mencapai akurasi terlihat 66,36% (33,64% bingkai terlihat setelah objek muncul kembali tetap keliru dianggap tertutup). Karena uji balik bersifat satu arah (", None),
+        ("visible → occluded", "i"),
+        ("), ia justru menurunkan akurasi pasca-muncul-kembali menjadi 63,70% (τ = 5 px) dan 65,67% (τ = 16 px). Sebaliknya, melonggarkan ambang bawaan (", None),
+        ("vis > 0,70", "c"), (") langsung memulihkan akurasi terlihat pasca-muncul-kembali sebesar +10,81 poin persentase menjadi 77,17%, jauh melampaui penurunan moderat pada ", None),
+        ("recall", "i"), (" oklusi.", None),
     ])
 
     add_subsection_heading(doc, "D. Contoh Kasus Berhasil, Penyelamatan Anchor Drift, dan Kasus Gagal")
@@ -1077,39 +1048,36 @@ def build_paper() -> None:
         ("Gambar 4 menampilkan tiga kasus konkret dari subset uji yang menjelaskan perilaku metode secara menyeluruh:", None),
     ])
     add_rich_paragraph(doc, [
-        ("1) Kasus Berhasil (parkour, Titik #18, t", "b"), ("q", "sub"), (" = 45): ", "b"),
+        ("1) Kasus Berhasil (", "i"), ("parkour", "i"), (", Titik #18, ", "i"), ("t", "i"), ("q", "sub"), (" = 45): ", "i"),
         ("objek sempat tertutup singkat pada bingkai 47–49 ketika ", None), ("baseline", "i"),
         (" masih memprediksinya terlihat. Dengan jangkar di bingkai 92, jarak siklus melonjak melampaui τ = 16 px tepat pada segmen oklusi tersebut sehingga aturan 2-bingkai memperbaiki 3 bingkai tertutup dengan hanya 1 ", None),
         ("flip", "i"), (" salah, menaikkan AJ video ", None), ("parkour", "c"),
         (" dari 25,61% ke 25,63% (satu-satunya video uji di mana jangkar lama unggul tipis atas ", None),
         ("baseline", "i"), ("). Pada kategori pembanding murah, kalibrasi ", None),
         ("vis > 0,70", "c"), (" memberi lonjakan terbesar pada ", None), ("paragliding-launch", "c"),
-        (" (AJ 47,24% → 59,89%, +12,65) dan ", None), ("dog", "c"),
-        (" (AJ 52,86% → 64,28%, +11,42) karena memulihkan status terlihat pasca-oklusi.", None),
+        (" (AJ naik dari 47,24% ke 59,89%, +12,65) dan ", None), ("dog", "c"),
+        (" (AJ naik dari 52,86% ke 64,28%, +11,42) karena memulihkan status terlihat pasca-oklusi.", None),
     ], first_line_indent=0.12)
 
     add_rich_paragraph(doc, [
-        ("2) Penyelamatan Anchor Drift (scooter-black, Titik #22, t", "b"), ("q", "sub"), (" = 0): ", "b"),
+        ("2) Penyelamatan Anchor Drift (", "i"), ("scooter-black", "i"), (", Titik #22, ", "i"), ("t", "i"), ("q", "sub"), (" = 0): ", "i"),
         ("jangkar lama diambil pada bingkai 36 tepat di tepi oklusi ketika posisi sudah bergeser, menghasilkan galat pulang ", None),
-        ("d", "i"), ("tq", "sub"), (" = 39,9 px dan memicu ", None), ("34 false occlusion", "b"),
-        (" di seluruh segmen awal yang sebenarnya terlihat. Jangkar stabil memindahkan jangkar mundur ke bingkai 32 sehingga kurva jarak FB turun drastis di bawah 10 px (", None),
+        ("d", "i"), ("tq", "sub"), (" = 39,9 px dan memicu 34 ", None), ("false occlusion", "i"),
+        (" di seluruh segmen awal yang sebenarnya terlihat. Jangkar stabil memindahkan jangkar mundur ke bingkai 32 sehingga jarak FB turun di bawah 10 px (", None),
         ("d", "i"), ("tq", "sub"), (" = 7,4 px), dan bersama ", None), ("gating", "i"),
-        (" menekan kesalahan menjadi ", None), ("0 false occlusion", "b"),
-        (" (AJ video ", None), ("scooter-black", "c"), (" pulih penuh dari 62,49% ke 65,97%).", None),
+        (" menekan kesalahan menjadi 0 ", None), ("false occlusion", "i"),
+        (" (AJ video ", None), ("scooter-black", "c"), (" pulih dari 62,49% ke 65,97%).", None),
     ], first_line_indent=0.12)
 
     add_rich_paragraph(doc, [
-        ("3) Kasus Gagal Cycle Drift (kite-surf, Titik #13, t", "b"), ("q", "sub"), (" = 0): ", "b"),
-        ("titik terlihat di seluruh 50 bingkai (0 bingkai oklusi GT) dan jangkar di bingkai 49 ", None),
-        ("benar-benar terlihat menurut GT", "b"),
-        (". Namun, gerak cepat di atas ombak menyebabkan lintasan balik menyimpang hingga 170 px (", None),
+        ("3) Kasus Gagal Cycle Drift (", "i"), ("kite-surf", "i"), (", Titik #13, ", "i"), ("t", "i"), ("q", "sub"), (" = 0): ", "i"),
+        ("titik terlihat di seluruh 50 bingkai (0 bingkai oklusi GT) dan jangkar di bingkai 49 benar-benar terlihat menurut GT. Namun, gerak cepat di atas ombak menyebabkan lintasan balik menyimpang hingga 170 px (", None),
         ("d", "i"), ("tq", "sub"), (" = 56,0 px pada jangkar lama; 31,0 px pada jangkar stabil), sehingga jangkar lama, jangkar stabil, maupun ", None),
-        ("Oracle", "i"), (" sama-sama salah menandai ", None), ("44 dari 49 bingkai terlihat", "b"),
-        (" sebagai tertutup (AJ turun 88,42% → 84,99%). Mekanisme ", None), ("gating", "i"),
-        (" mendeteksi tingginya ", None), ("d", "i"), ("tq", "sub"),
+        ("Oracle", "i"), (" sama-sama salah menandai 44 dari 49 bingkai terlihat sebagai tertutup (AJ turun dari 88,42% ke 84,99%). Mekanisme ", None),
+        ("gating", "i"), (" mendeteksi tingginya ", None), ("d", "i"), ("tq", "sub"),
         (" (> 2 px) dan menyelamatkan seluruh 44 bingkai. Sebagai batas pembanding murah, pada video ", None),
         ("judo", "c"),
-        (" (satu-satunya dari 20 video uji yang turun, AJ 67,64% → 65,11%), interaksi cepat dua atlet menimbulkan banyak oklusi mendadak sehingga ambang ", None),
+        (" (satu-satunya dari 20 video uji yang turun, AJ 67,64% ke 65,11%), interaksi cepat dua atlet menimbulkan banyak oklusi mendadak sehingga ambang ", None),
         ("vis > 0,70", "c"), (" terlalu permisif dan menambah ", None), ("false visible", "i"), (".", None),
     ], first_line_indent=0.12)
 
@@ -1196,80 +1164,72 @@ def build_paper() -> None:
     add_subsection_heading(doc, "A. Akar Kegagalan: Reliabilitas Jangkar vs Kecocokan Jarak Siklus")
     add_rich_paragraph(doc, [
         ("Eksperimen diagnostik jangkar ", None), ("oracle", "i"),
-        (" memberi jawaban yang tegas terhadap pertanyaan inti: jika jangkar ", None), ("oracle", "i"),
-        (" memperbaiki AJ sementara jangkar prediksi tidak, maka masalahnya murni pada pemilihan jangkar; sebaliknya, jika keduanya menurunkan AJ, maka jarak siklus itu sendiri tidak memadai untuk memisahkan oklusi dari ", None),
+        (" memberi jawaban tegas terhadap pertanyaan inti: jika jangkar ", None), ("oracle", "i"),
+        (" memperbaiki AJ sementara jangkar prediksi tidak, maka masalahnya murni pada pemilihan jangkar; sebaliknya, jika keduanya menurunkan AJ, maka jarak siklus tidak memadai untuk memisahkan oklusi dari ", None),
         ("drift", "i"),
-        (". Hasil kami pada validasi dan 20 video uji menunjukkan ", None), ("dua faktor simultan", "b"),
-        (". Pertama, reliabilitas jangkar memang berpengaruh nyata—terbukti dari ", None),
+        (". Hasil validasi dan uji menunjukkan dua faktor simultan. Pertama, reliabilitas jangkar berpengaruh nyata, terlihat dari ", None),
         ("Jangkar Stabil", "i"), (" yang memangkas ", None), ("false flip", "i"),
-        (" sebesar 52,7% (260 → 123) pada data uji dan memulihkan penuh video seperti ", None),
-        ("scooter-black", "c"), (" serta ", None), ("libby", "c"),
+        (" sebesar 52,7% (260 menjadi 123) pada data uji serta memulihkan ", None),
+        ("scooter-black", "c"), (" dan ", None), ("libby", "c"),
         (". Kedua, karena ", None), ("Oracle-Maju", "i"), (" (−2,20% AJ) dan ", None), ("Oracle-GT", "i"),
-        (" (−1,56% AJ) tetap menurunkan skor secara signifikan, ", None),
-        ("jarak siklus satu arah secara fundamental mencampuradukkan tracking drift dua arah dengan oklusi", "b"),
-        (", khususnya pada titik dengan gerak cepat, deformasi, atau rentang temporal panjang seperti ", None),
-        ("kite-surf", "c"), (" Titik #13. Menariknya, skor ", None), ("Oracle", "i"),
-        (" justru lebih rendah dari ", None), ("Jangkar Stabil", "i"),
+        (" (−1,56% AJ) tetap menurunkan skor secara signifikan, jarak siklus satu arah pada dasarnya mencampuradukkan ", None),
+        ("tracking drift", "i"),
+        (" dua arah dengan oklusi, khususnya pada gerak cepat, deformasi, atau rentang temporal panjang seperti ", None),
+        ("kite-surf", "c"), (" Titik #13. Skor ", None), ("Oracle", "i"),
+        (" bahkan lebih rendah dari ", None), ("Jangkar Stabil", "i"),
         (" karena ", None), ("Oracle", "i"),
-        (" memaksa pelacakan balik dari bingkai terakhir GT-terlihat bahkan pada titik yang sudah kabur atau hampir hilang—titik yang secara bijak dihindari oleh filter kestabilan ", None),
+        (" memaksa pelacakan balik dari bingkai terakhir GT-terlihat pada titik yang sudah kabur atau hampir hilang, yaitu kondisi yang dihindari oleh filter ", None),
         ("confidence", "i"), (" dan gerak lokal.", None),
     ])
 
     add_subsection_heading(doc, "B. Asimetri Ambang Bawaan dan Keunggulan Pembanding Murah")
     add_rich_paragraph(doc, [
-        ("Mengapa pembanding murah kalibrasi ambang (", None), ("vis > 0,70", "c"),
+        ("Kalibrasi ambang murah (", None), ("vis > 0,70", "c"),
         (" atau ", None), ("vis×conf > 0,70", "c"),
-        (") mampu unggul +3,43 hingga +3,45 poin AJ dengan 95% CI positif ketat? Penyebabnya adalah ", None),
-        ("asimetri operasional CoTrackerPredictor", "b"),
-        (". Ambang bawaan ", None), ("thr = 0,90", "c"),
-        (" membuat model sangat agresif menandai oklusi (Occ-R 92,56%, FO 17,53%, dan FO pasca-muncul-kembali 33,64%). Pada titik operasi ini, ruang perbaikan untuk aturan satu arah (", None),
+        (") unggul +3,43 hingga +3,45 poin AJ karena asimetri operasional ", None),
+        ("CoTrackerPredictor", "c"), (". Ambang bawaan ", None), ("thr = 0,90", "c"),
+        (" membuat model sangat agresif menandai oklusi (Occ-R 92,56%, FO 17,53%, dan FO pasca-muncul-kembali 33,64%). Pada titik operasi ini, ruang perbaikan aturan satu arah (", None),
         ("visible → occluded", "i"),
-        (") sangat sempit—hanya 7,44% bingkai tertutup yang belum tertangkap—sedangkan risiko menciptakan ", None),
+        (") sangat sempit (hanya 7,44% bingkai tertutup yang belum tertangkap), sementara risiko ", None),
         ("false occlusion", "i"),
-        (" baru jauh lebih besar. Mengkalibrasi ambang ke 0,70 (atau memasukkan skor ", None),
-        ("confidence", "i"), (" yang selama ini terbuang pada ", None), ("CoTrackerPredictor", "c"),
-        (") langsung menyeimbangkan ", None), ("precision–recall", "i"),
-        (" oklusi (Occ-F1 naik dari 75,00% → 79,47%) pada biaya inferensi nol.", None),
+        (" baru jauh lebih besar. Mengkalibrasi ambang ke 0,70 dan memanfaatkan skor ", None),
+        ("confidence", "i"), (" yang selama ini diabaikan langsung menyeimbangkan ", None),
+        ("precision–recall", "i"),
+        (" oklusi (Occ-F1 naik dari 75,00% ke 79,47%) pada biaya inferensi nol.", None),
     ])
 
     add_subsection_heading(doc, "C. Analisis Biaya Komputasi dan Perilaku Uji Balik Selektif")
     add_rich_paragraph(doc, [
-        ("Pelacakan balik penuh menggandakan waktu inferensi menjadi 2,04× (10,45 → 21,31 detik/video; 151,10 → 308,23 ms/bingkai). Pendekatan ", None),
-        ("Uji Balik Selektif", "b"),
-        (" hanya memproses ", None), ("10,36% track", "b"),
-        (" pada data uji (43/415) dan memangkas tambahan waktu komputasi sebesar ", None), ("54,4%", "b"),
-        (" (+10,87 → +4,96 detik/video; ", None), ("overhead", "i"),
-        (" 1,47×). Pengamatan arsitektural penting muncul di sini: mengapa pemangkasan ~90% ", None),
-        ("track", "i"),
-        (" hanya memangkas 54,4% waktu ekstra? Karena ", None), ("cotracker3_offline", "c"),
-        (" tetap harus mengekstraksi peta fitur konvolusional (", None), ("fnet", "c"),
-        (") atas seluruh bingkai video terbalik selama minimal satu ", None), ("track", "i"),
-        (" terpilih pada video tersebut; penghematan penuh (0,00 detik) hanya tercapai ketika seluruh ", None),
-        ("track", "i"),
-        (" pada suatu video lolos ambang keyakinan (terjadi pada 8 dari 20 video uji). Secara praktis, pada penerapan produksi, penggunaan ulang peta fitur maju yang dibalik secara temporal (", None),
+        ("Pelacakan balik penuh menggandakan waktu inferensi menjadi 2,04× (10,45 menjadi 21,31 detik/video; 151,10 menjadi 308,23 ms/bingkai). Uji balik selektif hanya memproses 10,36% ", None),
+        ("track", "i"), (" pada data uji (43/415) dan memangkas tambahan waktu sebesar 54,4% (+10,87 menjadi +4,96 detik/video; ", None),
+        ("overhead", "i"), (" 1,47×). Pemangkasan ~90% ", None), ("track", "i"),
+        (" tidak langsung memangkas ~90% waktu ekstra karena ", None), ("cotracker3_offline", "c"),
+        (" tetap harus mengekstraksi peta fitur (", None), ("fnet", "c"),
+        (") atas seluruh bingkai terbalik selama minimal satu ", None), ("track", "i"),
+        (" terpilih; penghematan 0,00 detik hanya tercapai ketika seluruh ", None), ("track", "i"),
+        (" video lolos ambang keyakinan (8 dari 20 video uji). Pada implementasi produksi, penggunaan ulang peta fitur maju yang dibalik secara temporal (", None),
         ("feature-map flipping", "i"),
-        (") dapat menekan biaya pelacakan balik selektif jauh lebih rendah lagi.", None),
+        (") berpotensi menekan biaya pelacakan balik selektif jauh lebih rendah.", None),
     ])
 
     add_subsection_heading(doc, "D. Keterbatasan Penelitian")
     add_rich_paragraph(doc, [
-        ("Penelitian ini memiliki empat keterbatasan yang perlu dicatat. Pertama, pengujian bersifat luring (", None),
+        ("Penelitian ini memiliki empat keterbatasan. Pertama, pengujian bersifat luring (", None),
         ("offline", "i"),
-        (") karena pelacakan mundur memanfaatkan bingkai masa depan, sehingga belum langsung berlaku pada mode ", None),
+        (") karena pelacakan mundur memanfaatkan bingkai masa depan, sehingga belum berlaku pada mode ", None),
         ("streaming/online", "i"),
-        (". Kedua, evaluasi difokuskan pada satu ", None), ("benchmark", "i"),
+        (". Kedua, evaluasi berfokus pada satu ", None), ("benchmark", "i"),
         (" video nyata (TAP-Vid DAVIS, 30 video) dan satu ", None), ("checkpoint", "i"),
         (" (", None), ("cotracker3_offline", "c"),
-        ("), sehingga generalisasi lintas pelacak (misalnya CoTracker3 online atau TAPIR) dan dataset lain (TAP-Vid Kinetics/RGB-Stacking) masih perlu diuji pada riset lanjutan. Ketiga, aturan koreksi uji balik paket P13 bersifat satu arah (", None),
+        ("), sehingga generalisasi lintas pelacak dan dataset lain masih perlu diuji. Ketiga, aturan koreksi uji balik P13 bersifat satu arah (", None),
         ("visible → occluded", "i"),
         (") sehingga tidak dapat memperbaiki ", None), ("false occlusion", "i"),
-        (" yang justru menjadi galat dominan pasca-kemunculan kembali. Keempat, mekanisme ", None),
-        ("gating", "i"),
-        (" yang dioptimasi pada validasi bersikap sangat konservatif hingga menolak seluruh ", None),
+        (" yang mendominasi fase pasca-kemunculan kembali. Keempat, ", None), ("gating", "i"),
+        (" hasil kalibrasi validasi bersikap sangat konservatif hingga menolak seluruh ", None),
         ("flip", "i"),
-        (" pada data uji; hal ini aman menjaga AJ, tetapi menunjukkan bahwa pada ambang ", None),
+        (" pada data uji; hal ini menjaga AJ tetap utuh, namun mengonfirmasi bahwa pada ambang ", None),
         ("baseline", "i"),
-        (" 0,90 hampir tidak ada kandidat perubahan satu arah yang menguntungkan secara neto.", None),
+        (" 0,90 hampir tidak ada kandidat revisi satu arah yang menguntungkan secara neto.", None),
     ])
 
     # =========================================================================
@@ -1279,12 +1239,11 @@ def build_paper() -> None:
     add_rich_paragraph(doc, [
         ("Berdasarkan evaluasi menyeluruh pada 10 video validasi dan 20 video uji terpisah TAP-Vid DAVIS dengan protokol ", None),
         ("first query", "i"),
-        (" yang adil dan koordinat lintasan maju yang tetap, ", None),
-        ("hipotesis bahwa uji balik dua bingkai berturut-turut meningkatkan skor AJ dan OA pada cotracker3_offline ditolak", "b"),
-        (". Pada 20 video uji, aturan dua bingkai jangkar lama menurunkan AJ sebesar −0,93% (95% CI [−1,57; −0,36]) dan OA sebesar −1,14% (95% CI [−1,92; −0,45]) pada biaya 2,04×, meskipun tetap konsisten sedikit lebih baik daripada aturan satu bingkai dalam menyaring lonjakan sesaat. Audit lokasi jangkar dan eksperimen diagnostik ", None),
+        (" dan koordinat lintasan maju yang tetap, hipotesis bahwa uji balik dua bingkai berturut-turut meningkatkan skor AJ dan OA pada ", None),
+        ("cotracker3_offline", "c"),
+        (" ditolak. Pada 20 video uji, aturan dua bingkai jangkar lama menurunkan AJ sebesar −0,93% (95% CI [−1,57; −0,36]) dan OA sebesar −1,14% (95% CI [−1,92; −0,45]) pada biaya 2,04×, meskipun tetap sedikit lebih baik dibanding aturan satu bingkai dalam menyaring lonjakan sesaat. Audit lokasi jangkar dan diagnostik ", None),
         ("oracle", "i"),
-        (" membuktikan bahwa kegagalan ini disebabkan oleh gabungan ", None),
-        ("anchor drift", "i"),
+        (" membuktikan bahwa kegagalan disebabkan oleh gabungan ", None), ("anchor drift", "i"),
         (" (yang dapat dikurangi 52,7% oleh jangkar stabil dan dieliminasi oleh ", None),
         ("gating", "i"), (" selektif berbiaya 1,47×) serta ketidakcocokan jarak siklus satu arah dalam membedakan ", None),
         ("tracking drift", "i"),
@@ -1292,7 +1251,7 @@ def build_paper() -> None:
         (" yang sudah sangat konservatif (Occ-R 92,56%, FO pasca-muncul-kembali 33,64%). Sebaliknya, kalibrasi sederhana atas ambang ", None),
         ("visibility", "i"), (" bawaan (", None), ("vis > 0,70", "c"),
         (" atau ", None), ("vis×conf > 0,70", "c"),
-        (") pada biaya inferensi 1,00× terbukti menjadi solusi praktis yang unggul secara signifikan (+3,43 hingga +3,45 poin AJ; +3,58 hingga +4,04 poin OA pada 19/20 video uji).", None),
+        (") pada biaya 1,00× terbukti menjadi solusi praktis yang unggul secara signifikan (+3,43 hingga +3,45 poin AJ; +3,58 hingga +4,04 poin OA pada 19 dari 20 video uji).", None),
     ])
 
     # =========================================================================
